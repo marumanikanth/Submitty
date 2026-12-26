@@ -381,14 +381,19 @@ describe('Test cases involving zooming images in the full panel view', () => {
             cy.get('#file-zoom-display').should('have.text', '120%');
             imageSize('width').should('be.closeTo', fitWidth * 1.2, 2);
 
-            // zoom never goes below the size that fits the panel
+            // zoom can go below the size that fits the panel
             cy.get('[aria-label="Zoom Out"]').click();
             cy.get('[aria-label="Zoom Out"]').click();
             cy.get('[aria-label="Zoom Out"]').click();
-            cy.get('#file-zoom-display').should('have.text', '100%');
-            imageSize('width').should('be.closeTo', fitWidth, 2);
-
-            for (let i = 0; i < 41; i++) {
+            cy.get('#file-zoom-display').should('have.text', '70%');
+            imageSize('width').should('be.closeTo', fitWidth * 0.7, 2);
+            // Zoom out repeatedly to verify the minimum zoom
+            for (let i = 0; i < 10; i++) {
+                cy.get('[aria-label="Zoom Out"]').click();
+            }
+            cy.get('#file-zoom-display').should('have.text', '25%');
+            imageSize('width').should('be.closeTo', fitWidth * 0.25, 2);
+            for (let i = 0; i < 50; i++) {
                 cy.get('[aria-label="Zoom In"]').click();
             }
             cy.get('#file-zoom-display').should('have.text', '500%');
@@ -438,7 +443,7 @@ describe('Test cases involving zooming images in the full panel view', () => {
 
     it('defaults to fitted size for invalid saved zoom levels', () => {
         imageSize('width').then((fitWidth) => {
-            for (const value of ['', 'invalid', '1.3junk', 'NaN', 'Infinity', '0.9', '5.1']) {
+            for (const value of ['', 'invalid', '1.3junk', 'NaN', 'Infinity', '0.2', '5.1']) {
                 cy.window().then((win) => win.localStorage.setItem('image-scale', value));
                 openImage();
                 cy.get('#file-zoom-display').should('have.text', '100%');
